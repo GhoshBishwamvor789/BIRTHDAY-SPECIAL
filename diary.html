@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Diary for Khushi 💖</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #ffe6f0, #fff0f5, #fce4ec);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: "Poppins", sans-serif;
+      overflow: hidden;
+    }
+
+    /* Party poppers canvas */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Floating hearts */
+    .floating {
+      position: absolute;
+      font-size: 2.5rem;
+      animation: floatUp 6s linear forwards;
+      opacity: 0.8;
+      z-index: 1;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Diary pages */
+    #diary {
+      position: relative;
+      width: 65%;
+      height: 75%;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.25);
+      margin: 20px;
+      z-index: 2;
+      padding: 30px;
+      cursor: pointer;
+    }
+
+    /* Spiral binding */
+    .spiral {
+      position: absolute;
+      top: 20px;
+      left: -40px;
+      width: 30px;
+      height: calc(100% - 40px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .spiral div {
+      width: 15px;
+      height: 15px;
+      border: 3px solid #444;
+      border-radius: 50%;
+      background: #eee;
+      box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3);
+    }
+
+    /* Page 1 */
+    #page1 {
+      text-align: center;
+    }
+    #page1 .collage {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    #page1 img {
+      width: 250px;
+      height: 230px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-left: 60px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    }
+    #page1 h1 {
+      font-family: "Dancing Script", cursive;
+      font-size: 2.7rem;
+      color: #e91e63;
+    }
+
+    /* Page 2 */
+    #page2 {
+      font-family: "Great Vibes", cursive;
+      font-size: 1.8rem;
+      color: #444;
+      line-height: 1.8;
+      display: none;
+    }
+  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Great+Vibes&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Party poppers background -->
+  <canvas id="poppers"></canvas>
+
+  <!-- Diary -->
+  <div id="diary">
+    <div class="spiral">
+      <div></div><div></div><div></div><div></div><div></div>
+      <div></div><div></div><div></div><div></div><div></div>
+    </div>
+
+    <!-- Page 1 -->
+    <div id="page1">
+      <div class="collage">
+        <img src="pic1.jpg" alt="Photo1">
+        <img src="pic2.jpg" alt="Photo2">
+        <img src="pic3.jpg" alt="Photo3">
+        <img src="pic4.jpg" alt="Photo4">
+      </div>
+      <h1>KHUSHI 🧸💕🧸</h1>
+    </div>
+
+    <!-- Page 2 -->
+    <div id="page2">
+      <p>Dear Bachi, 💌<br><br>
+      Many many Happy returns of the day and a very very veeeeeeeeeeryyyy happy birthday 🎂 🎁 💖,
+      Have a very happy upcoming year and GOPAL may full fill alllllll your wishes and give you eeeeevrything that should be your.  
+       🌸✨<br><br>
+      Manyy Maanyyyyyy best wishees for the day<br>
+      Your Friend 💖</p>
+      <p>Bishwamvor</p>
+    </div>
+  </div>
+
+  <script>
+    // Floating hearts
+    const symbols = ["❤️","💖","💕","💓"];
+    function createFloating() {
+      const elem = document.createElement("div");
+      elem.classList.add("floating");
+      elem.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+      elem.style.left = Math.random() * 100 + "vw";
+      elem.style.fontSize = (Math.random()*1.5 + 2) + "rem";
+      elem.style.animationDuration = (Math.random()*3 + 3) + "s";
+      document.body.appendChild(elem);
+      setTimeout(() => { elem.remove(); }, 6000);
+    }
+    setInterval(createFloating, 800);
+
+    // Party poppers
+    const canvas = document.getElementById("poppers");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let poppers = [];
+
+    class Popper {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = Math.random() * 6 + 4;
+        this.speedX = (Math.random() - 0.5) * 10;
+        this.speedY = (Math.random() - 1) * 10;
+        this.alpha = 1;
+        this.life = 120;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.speedY += 0.3; 
+        this.alpha -= 0.01;
+        this.life--;
+      }
+    }
+
+    function launchPoppers() {
+      setInterval(() => {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height/2;
+        for(let i=0; i<50; i++) {
+          const color = `hsl(${Math.random()*360},100%,50%)`;
+          poppers.push(new Popper(x,y,color));
+        }
+      }, 300);
+    }
+
+    function animate() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      poppers.forEach((p,i) => {
+        p.update();
+        p.draw();
+        if(p.life <= 0) poppers.splice(i,1);
+      });
+      requestAnimationFrame(animate);
+    }
+
+    launchPoppers();
+    animate();
+
+    // Diary toggle (page flip)
+    const diary = document.getElementById("diary");
+    const page1 = document.getElementById("page1");
+    const page2 = document.getElementById("page2");
+
+    diary.addEventListener("click", () => {
+      if(page1.style.display !== "none") {
+        page1.style.display = "none";
+        page2.style.display = "block";
+      } else {
+        page2.style.display = "none";
+        page1.style.display = "block";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Cake 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #f8bbd0, #e1bee7, #c5cae9);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: "Poppins", sans-serif;
+    }
+
+    /* Floating Balloons & Hearts */
+    .floating {
+      position: absolute;
+      font-size: 3rem;
+      animation: floatUp 6s linear forwards;
+      opacity: 0.8;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0.8); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Cake */
+    .cake {
+      position: relative;
+      width: 240px;
+      cursor: pointer;
+      animation: floatCake 3s ease-in-out infinite;
+      z-index: 10;
+    }
+    @keyframes floatCake {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .layer {
+      width: 100%;
+      height: 70px;
+      border-radius: 40px;
+      background: linear-gradient(to bottom, #fff3e0, #ffe0b2);
+      margin: 0 auto;
+      position: relative;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15) inset, 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .layer:nth-child(2) {
+      width: 200px;
+      background: linear-gradient(to bottom, #f3e5f5, #e1bee7);
+    }
+    .layer:nth-child(3) {
+      width: 160px;
+      background: linear-gradient(to bottom, #bbdefb, #90caf9);
+    }
+    .layer::before {
+      content: "";
+      position: absolute;
+      top: -15px;
+      left: 0;
+      width: 100%;
+      height: 25px;
+      background: radial-gradient(circle at 20px 20px, #fff, transparent 70%);
+      background-size: 40px 40px;
+      background-repeat: repeat-x;
+      border-radius: 50%;
+      opacity: 0.9;
+    }
+
+    /* Candle */
+    .candle {
+      width: 20px;
+      height: 60px;
+      background: #fff;
+      position: absolute;
+      top: -70px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+    .flame {
+      width: 22px;
+      height: 22px;
+      background: radial-gradient(circle, #ffeb3b, #ff9800, #f44336);
+      border-radius: 50%;
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: flicker 0.3s infinite alternate;
+    }
+    @keyframes flicker {
+      from { transform: translateX(-50%) scale(1); opacity: 0.8; }
+      to { transform: translateX(-50%) scale(1.3); opacity: 1; }
+    }
+
+    /* Cake cut */
+    .cut .layer {
+      transform: scaleX(0.5) rotateX(45deg);
+      transition: transform 1s ease;
+    }
+    .cut .candle, .cut .flame {
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Party poppers */
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Diary Button */
+    #diaryBtn {
+      display: none;
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 28px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: white;
+      background: #ff80ab;
+      border: none;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+      z-index: 20;
+      transition: background 0.3s ease;
+    }
+    #diaryBtn:hover {
+      background: #f50057;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cake -->
+  <div class="cake" id="cake">
+    <div class="candle">
+      <div class="flame"></div>
+    </div>
+    <div class="layer"></div>
+    <div class="layer"></div>
+    <div class="layer"></div>
+  </div>
+
+  <!-- Party Poppers Canvas -->
+  <canvas id="poppers"></canvas>
+
+  <!-- Diary Button -->
+  <button id="diaryBtn">📖 Open Diary</button>
+
+  <script>
+    const cake = document.getElementById("cake");
+    const canvas = document.getElementById("poppers");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let poppers = [];
+
+    cake.addEventListener("click", () => {
+      cake.classList.add("cut");
+      launchPoppers();
+
+      // Show button after 1.5s
+      setTimeout(() => {
+        document.getElementById("diaryBtn").style.display = "block";
+      }, 1500);
+    });
+
+    class Popper {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = Math.random() * 6 + 4;
+        this.speedX = (Math.random() - 0.5) * 12;
+        this.speedY = (Math.random() - 1) * 12;
+        this.alpha = 1;
+        this.life = 140;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.speedY += 0.25;
+        this.alpha -= 0.01;
+        this.life--;
+      }
+    }
+
+    function launchPoppers() {
+      for (let j = 0; j < 15; j++) {
+        setTimeout(() => {
+          const x = Math.random() * canvas.width;
+          const y = Math.random() * canvas.height/2;
+          for(let i=0; i<60; i++) {
+            const color = `hsl(${Math.random()*360},100%,60%)`;
+            poppers.push(new Popper(x,y,color));
+          }
+        }, j * 200);
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      poppers.forEach((p,i) => {
+        p.update();
+        p.draw();
+        if(p.life <= 0) poppers.splice(i,1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    /* Floating Balloons & Hearts Generator */
+    const symbols = ["❤️","💖","💕","🎈","💝","💓"];
+    function createFloating() {
+      const elem = document.createElement("div");
+      elem.classList.add("floating");
+      elem.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+      elem.style.left = Math.random() * 100 + "vw";
+      elem.style.fontSize = (Math.random()*2 + 2.5) + "rem";
+      elem.style.animationDuration = (Math.random()*3 + 3) + "s";
+      document.body.appendChild(elem);
+
+      setTimeout(() => { elem.remove(); }, 6000);
+    }
+    setInterval(createFloating, 600); // speed of new balloons/hearts
+
+    // Redirect to diary.html
+    document.getElementById("diaryBtn").addEventListener("click", () => {
+      window.location.href = "diary.html";
+    });
+  </script>
+</body>
+</html>

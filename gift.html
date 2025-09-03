@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday 🎉</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#12142a;   /* deep navy */
+      --bg2:#28144a;   /* violet */
+      --accent:#ff4b91;/* pink */
+      --accent2:#ffd166;/* warm yellow */
+      --text:#ffffff;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; overflow:hidden; color:var(--text); font-family:"Poppins",system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      background: radial-gradient(1200px 800px at 70% 20%, #1f1740 0%, transparent 60%), linear-gradient(135deg,var(--bg1),var(--bg2));
+      background-attachment: fixed;
+    }
+
+    /* Subtle animated gradient glow */
+    .glow{position:fixed;inset:0;pointer-events:none;mix-blend-mode:screen;}
+    .glow::before,.glow::after{
+      content:"";position:absolute;inset:-20% -10%;
+      background: radial-gradient(50% 60% at 20% 30%, rgba(255,75,145,.18), transparent 60%),
+                  radial-gradient(60% 50% at 80% 70%, rgba(255,209,102,.15), transparent 65%),
+                  radial-gradient(40% 40% at 60% 20%, rgba(80,200,255,.12), transparent 60%);
+      animation: drift 30s linear infinite;
+    }
+    .glow::after{animation-direction:reverse;opacity:.7;filter:blur(10px)}
+    @keyframes drift{from{transform:translateX(-4%) translateY(-2%)} to{transform:translateX(4%) translateY(2%)}}
+
+    /* Center card */
+    .center{
+      position:relative; z-index:10; width:min(900px, 92vw); margin:6vh auto 0; text-align:center;
+    }
+    .card{
+      display:inline-block; padding:32px 26px 28px; border-radius:28px; backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow: 0 20px 80px rgba(0,0,0,.35);
+    }
+    h1{font-size: clamp(28px, 6vw, 64px); line-height:1.08; margin:0 0 10px; font-weight:800; letter-spacing:.3px;}
+    .subtitle{font-size: clamp(16px, 2.5vw, 22px); opacity:.9;}
+
+    .hr{width:120px;height:2px;background:linear-gradient(90deg,transparent, var(--accent), transparent);margin:18px auto 6px;border-radius:2px}
+
+    /* Floating balloons */
+    .layer{position:fixed; inset:0; overflow:hidden; pointer-events:none}
+
+    .balloon{position:absolute; bottom:-15vh; aspect-ratio: 3/4; width: clamp(28px, 5vw, 56px);
+      border-radius: 60% 60% 55% 55% / 65% 65% 35% 35%;
+      box-shadow: inset -8px -12px 24px rgba(0,0,0,.18), inset 10px 14px 24px rgba(255,255,255,.15);
+      filter:saturate(1.2);
+      animation: rise linear infinite;
+    }
+    .balloon::after{content:""; position:absolute; left:50%; top:92%; width:2px; height:60px; background:rgba(255,255,255,.75); transform:translateX(-50%);}
+    @keyframes rise{from{transform:translateY(0) translateX(0) rotate(0deg)} to{transform:translateY(-120vh) translateX(0) rotate(6deg)}}
+
+    /* Floating emojis */
+    .emoji{position:absolute; bottom:-10vh; font-size:clamp(18px, 3.5vw, 36px); filter: drop-shadow(0 6px 10px rgba(0,0,0,.35));
+      animation: floatUp linear infinite;}
+    @keyframes floatUp{from{transform:translateY(0)} to{transform:translateY(-120vh)}}
+
+    /* Canvas for flares / sparkles / fireworks */
+    canvas#fx{position:fixed; inset:0; z-index:2; pointer-events:none}
+
+    /* CTA (optional) */
+    .cta{margin-top:14px;display:inline-flex;gap:10px;align-items:center; padding:10px 14px; border-radius:999px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.18)}
+    .cta span{opacity:.9}
+    /* Back to Cake button */
+/* Back to Cake button */
+#backBtn {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 14px 28px;
+  background: #ff80ab;
+  color: white;
+  font-size: 1.3rem;
+  font-family: "Poppins", sans-serif;
+  border: none;
+  border-radius: 35px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  transition: transform 0.2s, background 0.3s;
+  z-index: 3;
+}
+#backBtn:hover {
+  transform: translateX(-50%) scale(1.05);
+  background: #ff4f92;
+}
+
+
+  </style>
+</head>
+<body>
+  <!-- Animated glow background overlay -->
+  <div class="glow" aria-hidden="true"></div>
+
+  <!-- Flares / fireworks canvas -->
+  <canvas id="fx"></canvas>
+
+  <!-- UI content -->
+  <div class="center">
+    <div class="card">
+      <h1>Happy Birthday, <span style="color:var(--accent)">KHUSHI</span>! 🎂</h1>
+      <div class="hr"></div>
+      <p class="subtitle">Wishing you a day as bright as your smile and a year full of little miracles. 💖</p>
+      <div class="cta"><span>Click anywhere ✨</span></div>
+    </div>
+  </div>
+
+  <!-- Decorative floaters -->
+  <div class="layer" id="balloonLayer" aria-hidden="true"></div>
+  <div class="layer" id="emojiLayer" aria-hidden="true"></div>
+
+  <script>
+    // ====== CONFIG ======
+    const CONFIG = {
+      balloons: 26,                 // number of balloons at once
+      emojis: 18,                   // number of floating emojis
+      emojiSet: ["🎈","🎂","🎁","💖","✨","🌸","🧸","⭐","👑"],
+      balloonColors:["#ff6b81","#ff9ff3","#54a0ff","#48dbfb","#1dd1a1","#ffd166","#f368e0"],
+      minRise: 12,  // seconds
+      maxRise: 26,
+      wind: 30      // px horizontal sway amplitude
+    };
+
+    // ====== UTILS ======
+    const rnd = (a,b)=> a + Math.random()*(b-a);
+    const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+
+    // ====== BALLOONS ======
+    const balloonLayer = document.getElementById('balloonLayer');
+    function spawnBalloon(){
+      const b = document.createElement('div');
+      b.className='balloon';
+      const size = rnd(40, 90); // px width (approx, will be clamped by CSS)
+      b.style.width = size+"px";
+      b.style.left = rnd(0, 100) + 'vw';
+      b.style.animationDuration = rnd(CONFIG.minRise, CONFIG.maxRise) + 's';
+      b.style.background = `linear-gradient(140deg, ${pick(CONFIG.balloonColors)}, ${pick(CONFIG.balloonColors)})`;
+
+      // individual sway using CSS variable & extra keyframes
+      const sway = rnd(8, CONFIG.wind);
+      const delay = (-1)*rnd(0, 10);
+      b.style.setProperty('--sway', sway + 'px');
+      b.style.animationName = 'rise, sway'+sway.toFixed(0);
+      b.style.animationDelay = delay + 's, ' + delay + 's';
+
+      // inject per-balloon keyframes for a slightly different path
+      const sheet = document.styleSheets[0];
+      const ruleName = `@keyframes sway${sway.toFixed(0)}{0%{transform:translateY(0) translateX(0)}25%{transform:translateY(-30vh) translateX(${sway}px)}50%{transform:translateY(-60vh) translateX(-${sway}px)}75%{transform:translateY(-90vh) translateX(${sway/2}px)}100%{transform:translateY(-120vh) translateX(0)}}`;
+      try{ sheet.insertRule(ruleName, sheet.cssRules.length); }catch(e){}
+
+      // remove after animation to keep DOM light
+      b.addEventListener('animationend', ()=>{ b.remove(); spawnBalloon(); });
+      balloonLayer.appendChild(b);
+    }
+
+    for(let i=0;i<CONFIG.balloons;i++) spawnBalloon();
+
+    // ====== EMOJIS ======
+    const emojiLayer = document.getElementById('emojiLayer');
+    function spawnEmoji(){
+      const e = document.createElement('div');
+      e.className='emoji';
+      e.textContent = pick(CONFIG.emojiSet);
+      e.style.left = rnd(0,100)+'vw';
+      e.style.fontSize = rnd(22, 44)+'px';
+      const dur = rnd(10, 22);
+      e.style.animationDuration = dur+'s';
+      e.style.filter = 'drop-shadow(0 10px 18px rgba(0,0,0,.35))';
+      e.style.animationDelay = (-1)*rnd(0, dur)+'s';
+      e.addEventListener('animationend', ()=>{ e.remove(); spawnEmoji(); });
+      emojiLayer.appendChild(e);
+    }
+    for(let i=0;i<CONFIG.emojis;i++) spawnEmoji();
+
+    // ====== FLARES / SPARKLES CANVAS ======
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+    window.addEventListener('resize', ()=>{ W = canvas.width = innerWidth; H = canvas.height = innerHeight; });
+
+    const particles = [];
+    function addBurst(x,y, n=80){
+      for(let i=0;i<n;i++){
+        const angle = Math.random()*Math.PI*2;
+        const speed = rnd(1.5,5.5);
+        particles.push({
+          x,y,
+          vx: Math.cos(angle)*speed,
+          vy: Math.sin(angle)*speed,
+          life: rnd(0.8,1.6),
+          age:0,
+          size: rnd(1,3),
+          hue: Math.floor(rnd(0,360)),
+          twinkle: Math.random()<.35
+        });
+      }
+    }
+
+    function addFlare(){
+      const x = rnd(W*0.1, W*0.9);
+      const y = rnd(H*0.1, H*0.6);
+      addBurst(x,y, 90);
+    }
+
+    // background passive sparkles
+    function addSparkles(count=10){
+      for(let i=0;i<count;i++){
+        particles.push({
+          x: rnd(0,W), y: rnd(0,H*0.9), vx: rnd(-0.2,0.2), vy: rnd(-0.2,0.2), life: rnd(1.4,2.2), age:0, size:rnd(0.5,1.4), hue: Math.floor(rnd(0,360)), twinkle:true
+        });
+      }
+    }
+
+    let last = performance.now();
+    function loop(t){
+      const dt = Math.min(0.033, (t-last)/1000); last = t;
+      ctx.clearRect(0,0,W,H);
+      // draw subtle vignette
+      const g = ctx.createRadialGradient(W*0.5,H*0.5,Math.min(W,H)*0.2, W*0.5,H*0.5, Math.max(W,H)*0.7);
+      g.addColorStop(0,'rgba(255,255,255,0.03)');
+      g.addColorStop(1,'rgba(0,0,0,0.22)');
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+
+      for(let i=particles.length-1;i>=0;i--){
+        const p = particles[i];
+        p.age += dt; if(p.age>p.life){ particles.splice(i,1); continue; }
+        p.x += p.vx; p.y += p.vy; p.vy += 0.01; // gravity
+        const alpha = Math.max(0, 1 - p.age/p.life);
+        ctx.globalAlpha = p.twinkle ? alpha*Math.abs(Math.sin(p.age*10)) : alpha;
+        ctx.fillStyle = `hsl(${p.hue} 100% 60%)`;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    // ambient sparkles & random flares
+    setInterval(()=> addSparkles(6), 1200);
+    setInterval(()=> addFlare(), 1600 + Math.random()*1200);
+
+    // user interaction: click to sparkle
+    addEventListener('pointerdown', e=>{ addBurst(e.clientX, e.clientY, 120); });
+
+    // Auto-start with a celebratory burst
+    setTimeout(()=> addBurst(innerWidth*0.5, innerHeight*0.35, 180), 600);
+  </script>
+ <button id="backBtn" onclick="window.location.href='cake.html'">🎂 Let's Cut Cake</button>
+
+</body>
+</html>
